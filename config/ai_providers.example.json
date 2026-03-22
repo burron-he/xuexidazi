@@ -1,0 +1,24 @@
+{
+  "baidu_ocr": {
+    "app_id": "",
+    "api_key": "",
+    "secret_key": ""
+  },
+  "aliyun_ocr": {
+    "access_key_id": "",
+    "access_key_secret": ""
+  },
+  "aliyun_llm": {
+    "api_key": ""
+  },
+  "oss": {
+    "endpoint": "",
+    "bucket": "xuexidazi",
+    "public_domain": "",
+    "cname_domain": "",
+    "internal_endpoint": ""
+  },
+  "deepseek": {
+    "api_key": ""
+  }
+}

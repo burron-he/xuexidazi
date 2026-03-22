@@ -1,0 +1,5 @@
+config/ai_providers.json
+__pycache__/
+*.pyc
+
+.env

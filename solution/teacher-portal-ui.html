@@ -1,0 +1,1654 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>老师端一期联动原型</title>
+  <style>
+    :root {
+      --bg: #edf6f3;
+      --surface: #fff;
+      --surface-soft: #f8fbfa;
+      --text: #1e2a2b;
+      --muted: #607175;
+      --line: #d7e4df;
+      --primary: #2c7a73;
+      --primary-strong: #235f59;
+      --warning: #f5c65f;
+      --danger: #d55f4c;
+      --shadow: 0 12px 28px rgba(27, 60, 58, .08);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background: radial-gradient(1200px 680px at -10% -20%, #d7ebe4 0%, transparent 55%), radial-gradient(900px 560px at 120% 0%, #d6e9e4 0%, transparent 50%), var(--bg);
+      overflow-x: hidden;
+    }
+    .shell { min-height: 100vh; display: grid; grid-template-columns: 300px 1fr; gap: 18px; padding: 18px; }
+    .sidebar {
+      background: linear-gradient(180deg, #285f5a 0%, #2f7670 100%);
+      border-radius: 18px;
+      color: #eaf6f3;
+      padding: 20px 16px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 18px;
+      height: calc(100vh - 36px);
+      overflow: auto;
+    }
+    .brand { font-size: 20px; font-weight: 700; margin-bottom: 20px; }
+    .user {
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 14px;
+      padding: 14px;
+      background: rgba(255,255,255,.08);
+      margin-bottom: 16px;
+      min-height: 280px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .avatar {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      background: linear-gradient(160deg, #f2d89e, #b6d7d2);
+      margin-bottom: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .avatar.has-image img { display: block; }
+    .avatar-edit {
+      position: absolute;
+      left: 50%;
+      top: 8px;
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: #fff;
+      background: rgba(0,0,0,.46);
+      padding: 4px 8px;
+      border-radius: 999px;
+      opacity: 0;
+      transition: opacity .2s ease;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .avatar:hover .avatar-edit { opacity: 1; }
+    .avatar-file {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .name { font-size: 18px; font-weight: 700; text-align: center; }
+    .meta { font-size: 12px; opacity: .9; margin-top: 4px; text-align: center; }
+    .user-actions {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      width: 236px;
+      display: flex;
+      justify-content: center;
+      padding-top: 10px;
+      padding-bottom: 10px;
+    }
+    .user-actions .btn {
+      width: 113px;
+      padding: 7px 10px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    .menu { display: grid; gap: 8px; }
+    .menu button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: left;
+      color: #e8f4f1;
+      background: transparent;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .menu button.active { background: rgba(255,255,255,.18); }
+
+    .main { display: grid; gap: 18px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panel + .panel { margin-top: 14px; }
+    .panel-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      min-height: 56px;
+      flex-wrap: nowrap;
+    }
+    .panel-head .btn { padding: 7px 10px; font-size: 12px; border-radius: 10px; }
+    .panel-title { font-size: 16px; font-weight: 800; }
+    .panel-body { padding: 14px 16px; }
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.primary { background: var(--primary); color: #fff; }
+    .btn.secondary { background: #dfeee9; color: var(--primary-strong); }
+    .btn.warn { background: #ffe8bd; color: #7d5a00; }
+    .btn.danger { background: #ffe9e4; color: var(--danger); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(120px,1fr)); gap: 10px; }
+    .kpi { border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: #fff; }
+    .kpi .v { font-size: 20px; font-weight: 800; color: var(--primary-strong); }
+    .kpi .l { font-size: 12px; color: var(--muted); }
+
+    .timeline { display: grid; gap: 10px; }
+    .session-row {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fff;
+      display: grid;
+      gap: 8px;
+    }
+    .session-main { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+    .session-title { font-size: 14px; font-weight: 700; }
+    .session-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .session-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #e8f4f1;
+      color: var(--primary-strong);
+    }
+    .tag.warn { background: #fff2d5; color: #8a5f00; }
+    .tag.done { background: #e2f4eb; color: #2b6b4e; }
+
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .field { display: grid; gap: 6px; }
+    .field label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 13px;
+      background: #fff;
+      font-family: inherit;
+    }
+    .field textarea { min-height: 88px; resize: vertical; }
+    .profile-summary { display: grid; grid-template-columns: repeat(2, minmax(140px,1fr)); gap: 10px; }
+    .kv { border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; }
+    .kv .k { font-size: 12px; color: var(--muted); }
+    .kv .v { font-size: 13px; font-weight: 700; margin-top: 4px; }
+    .tip {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #f2faf7;
+      border: 1px dashed #cbe2da;
+      color: #4d6768;
+      font-size: 12px;
+    }
+    .tip.error { background: #fff2ef; border-color: #f3ccc2; color: #9b4f3f; }
+
+    .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(280px,1fr)); gap: 10px; }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .card h4 { margin: 0; font-size: 14px; }
+    .card p { margin: 0; font-size: 12px; color: var(--muted); }
+
+    .timer-chip {
+      font-size: 12px;
+      color: var(--primary-strong);
+      font-weight: 700;
+      background: #e8f4f1;
+      border-radius: 999px;
+      padding: 3px 8px;
+    }
+
+    .table-wrap { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; overflow: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px; border-bottom: 1px solid #e8efec; text-align: left; vertical-align: top; }
+    th { background: #fbfdfd; color: #5a6e70; font-weight: 700; }
+    .carousel {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      margin-bottom: 14px;
+      height: 220px;
+    }
+    .slides { height: 100%; display: flex; transition: transform .35s ease; }
+    .slide {
+      min-width: 100%;
+      height: 100%;
+      color: #fff;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      font-weight: 700;
+      background-size: cover;
+      background-position: center;
+    }
+    .slide.s1 { background-image: linear-gradient(120deg, rgba(23,59,55,.62), rgba(38,114,106,.52)), url('https://images.unsplash.com/photo-1503676260728-1c00da094a0b?q=80&w=1400&auto=format&fit=crop'); }
+    .slide.s2 { background-image: linear-gradient(120deg, rgba(23,59,55,.62), rgba(38,114,106,.52)), url('https://images.unsplash.com/photo-1497633762265-9d179a990aa6?q=80&w=1400&auto=format&fit=crop'); }
+    .slide.s3 { background-image: linear-gradient(120deg, rgba(23,59,55,.62), rgba(38,114,106,.52)), url('https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=1400&auto=format&fit=crop'); }
+    .dots {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      display: flex;
+      gap: 6px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.5); }
+    .dot.active { background: #fff; }
+    .kv.kv-wide { grid-column: 1 / -1; }
+    .kv.kv-wide .v { min-height: 52px; display: block; }
+
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 24, .4);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 8vh 16px 16px;
+      z-index: 30;
+      overflow-y: auto;
+    }
+    #modal-unit { z-index: 40; }
+    #modal-ai-confirm { z-index: 45; }
+    .modal {
+      width: min(660px, 96vw);
+      max-height: 84vh;
+      background: #fff;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      box-shadow: 0 20px 36px rgba(0,0,0,.16);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal .panel-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .modal .panel-head { flex: 0 0 auto; }
+    .modal .panel-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .modal .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    #modal-ai-confirm .modal { width: min(860px, 98vw); }
+
+    .score-grid { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 6px; margin-top: 8px; }
+    .score-btn {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 8px 0;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .score-btn.active {
+      border-color: var(--primary);
+      background: #eef8f5;
+      color: var(--primary-strong);
+    }
+
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: 12px;
+      z-index: 20;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.96);
+      backdrop-filter: blur(10px);
+      border-radius: 14px;
+      padding: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.12);
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .mobile-nav button {
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: #3d5658;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mobile-nav button.active { background: #e8f4f1; color: var(--primary-strong); }
+    #sessions-head { min-height: 56px; }
+    #refresh-btn { padding: 7px 10px; font-size: 12px; line-height: 1; }
+    #modal-quick-create #create-panel {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      background: transparent;
+    }
+    #modal-quick-create #create-panel > .panel-head { display: none; }
+    #modal-quick-create #create-panel > .panel-body { padding: 14px 16px; }
+
+    @media (max-width: 1100px) {
+      .shell { grid-template-columns: 100px 1fr; }
+      .brand, .name, .meta { display: none; }
+      .sidebar { padding: 14px 10px; }
+      .avatar { margin: 0 auto; width: 96px; height: 96px; }
+      .user-actions { position: static; transform: none; margin-top: 12px; width: 100%; }
+      .menu button { font-size: 12px; padding: 8px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .kpis { grid-template-columns: repeat(2, minmax(120px,1fr)); }
+      .cards { grid-template-columns: 1fr; }
+      .score-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+    }
+    @media (max-width: 760px) {
+      .shell { grid-template-columns: 1fr; padding: 12px; }
+      .sidebar { position: static; height: auto; }
+      .menu { display: none; }
+      .name, .meta { display: block; text-align: center; }
+      .avatar { width: 112px; height: 112px; }
+      .user { min-height: 260px; }
+      .user-actions {
+        position: absolute;
+        left: 50%;
+        bottom: 16px;
+        transform: translateX(-50%);
+        width: auto;
+      }
+      .user-actions .btn {
+        width: 108px;
+        padding: 8px 8px;
+        font-size: 13px;
+      }
+      .field-grid, .kpis, .profile-summary, .modal .row { grid-template-columns: 1fr; }
+      .mobile-nav {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        align-items: stretch;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 35;
+        border-top: 1px solid var(--line);
+        background: rgba(255,255,255,.96);
+        backdrop-filter: blur(6px);
+        padding: 0;
+        gap: 0;
+        height: calc(58px + env(safe-area-inset-bottom));
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .mobile-nav button {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 800;
+        border-radius: 0;
+        padding: 0;
+        height: 100%;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .mobile-nav button.active { background: #dfeee9; color: var(--primary-strong); }
+      .main { padding-bottom: 82px; }
+      .modal-mask { align-items: flex-start; justify-content: center; padding: 8vh 10px 16px; }
+      .modal { width: min(96vw, 680px); max-height: 80vh; border-radius: 14px; }
+      #modal-ai-confirm .modal { width: min(98vw, 720px); }
+      .modal .panel-head { padding: 12px 14px; min-height: 52px; }
+      .modal .panel-title { max-width: calc(100vw - 120px); font-size: 16px; white-space: normal; }
+      .modal .panel-body { padding: 12px 14px; }
+      .field input, .field select, .field textarea { font-size: 16px; }
+      .score-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+      .btn { min-height: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">老师端一期</div>
+      <div class="user">
+        <div class="avatar" id="sidebar-avatar">
+          <img id="avatar-preview" alt="头像" />
+          <label class="avatar-edit" for="avatar-upload">编辑头像</label>
+          <input class="avatar-file" id="avatar-upload" type="file" accept="image/*" />
+        </div>
+        <div class="name" id="teacher-name">李老师</div>
+        <div class="meta" id="teacher-meta">数学讲师 · T-10086</div>
+        <div class="user-actions">
+          <button class="btn warn" id="quick-create-btn">创建授课</button>
+        </div>
+      </div>
+      <div class="menu">
+        <button class="active" data-view="dashboard">工作台</button>
+        <button data-view="sessions">授课列表</button>
+        <button data-view="writeoff">销课明细</button>
+        <button data-view="profile">我的信息</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="view active" id="view-dashboard">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">今日总览</div>
+            <div class="timer-chip" id="global-timer">当前无进行中课程</div>
+          </div>
+          <div class="panel-body">
+            <div class="kpis">
+              <div class="kpi"><div class="v" id="kpi-pending">0</div><div class="l">待上课</div></div>
+              <div class="kpi"><div class="v" id="kpi-progress">0</div><div class="l">授课中</div></div>
+              <div class="kpi"><div class="v" id="kpi-done">0</div><div class="l">已完成</div></div>
+              <div class="kpi"><div class="v" id="kpi-week">0</div><div class="l">本周销课</div></div>
+            </div>
+            <div class="tip">状态机规则：`待开始 -> 授课中 -> 已完成`。每个状态只显示一个主操作按钮，避免误触发。</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">最近授课动态</div></div>
+          <div class="panel-body">
+            <div class="timeline" id="recent-timeline"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-create">
+        <div id="create-view-root">
+        <div class="panel" id="create-panel">
+          <div class="panel-head"><div class="panel-title">创建授课信息</div></div>
+          <div class="panel-body">
+            <div class="field-grid">
+              <div class="field">
+                <label>学生手机号（必填，唯一）</label>
+                <input id="phone-input" placeholder="请输入手机号" />
+              </div>
+              <div class="field" style="align-self:end;">
+                <button class="btn primary" id="phone-search-btn">查询学生信息</button>
+              </div>
+            </div>
+
+            <div class="field-grid" style="margin-top:10px;">
+              <div class="field">
+                <label>学员昵称</label>
+                <input id="student-name" readonly />
+              </div>
+              <div class="field">
+                <label>预约信息（仅展示可用预约）</label>
+                <select id="reservation-select"><option value="">请先查询手机号</option></select>
+              </div>
+            </div>
+
+            <div class="field-grid" style="margin-top:10px;">
+              <div class="field">
+                <label>上课时间</label>
+                <input id="class-start" readonly />
+              </div>
+              <div class="field">
+                <label>下课时间</label>
+                <input id="class-end" readonly />
+              </div>
+            </div>
+
+            <div class="field-grid" style="margin-top:10px;">
+              <div class="field">
+                <label>学科（必填）</label>
+                <select id="subject-select"></select>
+              </div>
+              <div class="field">
+                <label>年级（必填）</label>
+                <select id="grade-select"></select>
+              </div>
+              <div class="field">
+                <label>版本（必填）</label>
+                <select id="version-select"></select>
+              </div>
+              <div class="field">
+                <label>单元（含“创建单元”）</label>
+                <select id="unit-select"></select>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button class="btn secondary" id="create-unit-btn">创建单元</button>
+              <button class="btn primary" id="submit-session-btn">提交授课信息</button>
+            </div>
+
+            <div class="tip" id="create-tip">输入手机号后会拉取该学生唯一档案，并按预约状态过滤不可用预约。</div>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-sessions">
+        <div class="panel">
+          <div class="panel-head" id="sessions-head">
+            <div class="panel-title">授课信息列表</div>
+            <button class="btn secondary" id="refresh-btn">刷新</button>
+          </div>
+          <div class="panel-body">
+            <div class="cards" id="session-cards"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-writeoff">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">销课明细</div></div>
+          <div class="panel-body">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>授课日期</th>
+                    <th>开始-结束</th>
+                    <th>学科/年级/版本/单元</th>
+                    <th>学员昵称</th>
+                    <th>教师寄语</th>
+                    <th>积分</th>
+                  </tr>
+                </thead>
+                <tbody id="writeoff-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-profile">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">身份信息</div></div>
+          <div class="panel-body">
+            <div class="carousel">
+              <div class="slides" id="profile-slides">
+                <div class="slide s1">完善信息后，授课体验会更顺滑。</div>
+                <div class="slide s2">头像与昵称，让课堂更有亲和力。</div>
+                <div class="slide s3">信息保持更新，排课沟通更高效。</div>
+              </div>
+              <div class="dots" id="profile-dots">
+                <span class="dot active"></span><span class="dot"></span><span class="dot"></span>
+              </div>
+            </div>
+            <div class="profile-summary">
+              <div class="kv"><div class="k">头像</div><div class="v" id="profile-avatar-status">未设置</div></div>
+              <div class="kv"><div class="k">姓名</div><div class="v" id="profile-name">-</div></div>
+              <div class="kv"><div class="k">联系电话</div><div class="v" id="profile-phone">-</div></div>
+              <div class="kv"><div class="k">昵称</div><div class="v" id="profile-nickname">-</div></div>
+              <div class="kv"><div class="k">性别</div><div class="v" id="profile-gender">-</div></div>
+              <div class="kv"><div class="k">职级/头衔</div><div class="v" id="profile-title">-</div></div>
+              <div class="kv kv-wide"><div class="k">爱好</div><div class="v" id="profile-hobby">-</div></div>
+            </div>
+            <div style="display:flex;justify-content:center;margin-top:12px;">
+              <button class="btn secondary" id="open-profile-edit-btn">编辑信息</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="mobile-nav">
+    <button class="active" data-view="dashboard">工作台</button>
+    <button data-view="sessions">授课</button>
+    <button data-view="writeoff">销课</button>
+    <button data-view="profile">我的</button>
+  </nav>
+
+  <div class="modal-mask" id="modal-unit">
+    <div class="modal">
+      <div class="panel-head"><div class="panel-title">创建单元（上传图片）</div><button class="btn secondary" data-close>关闭</button></div>
+      <div class="panel-body">
+        <div class="field"><label>图片上传（1-15张，png/jpg）</label><input id="unit-image-input" type="file" multiple accept=".png,.jpg,.jpeg,image/png,image/jpeg" /></div>
+        <div class="tip" id="unit-upload-tip">请先完成学科、年级、版本三项选择。</div>
+        <div class="actions"><button class="btn primary" id="unit-upload-btn">上传并进入AI确认</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="modal-ai-confirm">
+    <div class="modal">
+      <div class="panel-head"><div class="panel-title">AI提取确认（可手工修正）</div><button class="btn secondary" data-close>关闭</button></div>
+      <div class="panel-body">
+        <div class="field-grid">
+          <div class="field"><label>学科</label><input id="ai-subject" readonly /></div>
+          <div class="field"><label>年级</label><input id="ai-grade" readonly /></div>
+          <div class="field"><label>版本</label><input id="ai-version" readonly /></div>
+          <div class="field"><label>单元</label><input id="ai-unit" /></div>
+        </div>
+        <div class="field" style="margin-top:10px;"><label>图片提取原文</label><textarea id="ai-ocr"></textarea></div>
+        <div class="field" style="margin-top:10px;"><label>核心知识点</label><textarea id="ai-points"></textarea></div>
+        <div class="field" style="margin-top:10px;"><label>讲解内容/教案</label><textarea id="ai-script"></textarea></div>
+        <div class="field" style="margin-top:10px;"><label>练习题</label><textarea id="ai-exercise"></textarea></div>
+        <div class="field" style="margin-top:10px;"><label>答案</label><textarea id="ai-answer"></textarea></div>
+        <div class="field" style="margin-top:10px; display:none;" id="english-words-field"><label>英语50词（仅英语）</label><textarea id="ai-words"></textarea></div>
+        <div class="tip">OCR失败时可手工填写后继续保存，不阻断流程。</div>
+        <div class="actions"><button class="btn primary" id="ai-confirm-btn">确认并回填单元</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="modal-end-session">
+    <div class="modal">
+      <div class="panel-head"><div class="panel-title">完成下课</div><button class="btn secondary" data-close>关闭</button></div>
+      <div class="panel-body">
+        <div id="end-session-title" style="font-weight:700;"></div>
+        <div class="field" style="margin-top:8px;">
+          <label>积分奖励（单选必选）</label>
+          <div class="score-grid" id="score-grid"></div>
+        </div>
+        <div class="field" style="margin-top:10px;"><label>教师寄语（可编辑，必填）</label><textarea id="teacher-message"></textarea></div>
+        <div class="tip" id="end-tip">老师需先选积分，完成下课按钮才可点击。提交后将扣减课时并写入销课明细。</div>
+        <div class="actions"><button class="btn primary" id="complete-end-btn" disabled>完成下课</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="modal-edit-message">
+    <div class="modal">
+      <div class="panel-head"><div class="panel-title">二次编辑教师寄语</div><button class="btn secondary" data-close>关闭</button></div>
+      <div class="panel-body">
+        <div class="tip">下课后允许编辑寄语；积分保留原值，不可修改。</div>
+        <div class="field" style="margin-top:10px;"><label>教师寄语（必填）</label><textarea id="edit-message-text"></textarea></div>
+        <div class="actions"><button class="btn primary" id="save-message-btn">保存寄语</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="modal-quick-create">
+    <div class="modal">
+      <div class="panel-head"><div class="panel-title">创建授课信息</div><button class="btn secondary" data-close>关闭</button></div>
+      <div class="panel-body">
+        <div id="quick-create-host"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="modal-profile-edit">
+    <div class="modal">
+      <div class="panel-head"><div class="panel-title">编辑身份信息</div><button class="btn secondary" data-close>关闭</button></div>
+      <div class="panel-body">
+        <div class="row">
+          <div class="field"><label>姓名</label><input id="profile-edit-name" /></div>
+          <div class="field"><label>性别</label><select id="profile-edit-gender"><option value="">请选择</option><option>男</option><option>女</option></select></div>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <div class="field"><label>昵称（必填）</label><input id="profile-edit-nickname" /></div>
+          <div class="field"><label>职级/头衔</label><input id="profile-edit-title" /></div>
+        </div>
+        <div class="field" style="margin-top:10px;"><label>爱好</label><input id="profile-edit-hobby" /></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:12px;"><button class="btn primary" id="profile-edit-save-btn">提交保存</button></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = '/api/v1/teacher';
+    const TEACHER_ID = Number(new URLSearchParams(window.location.search).get('teacher_id') || '90001');
+    const SCORE_OPTIONS = [1, 2, 3, 5, 10, 15, 30];
+    const RANDOM_MESSAGES = [
+      "今天进步非常明显，继续保持节奏。",
+      "课堂专注度很好，思路越来越清晰。",
+      "你已经抓住关键知识点了，继续巩固会更稳。",
+      "表现很棒，敢于提问是最好的学习状态。",
+      "今天完成度很高，下一次我们冲刺更高难度。"
+    ];
+
+    const state = {
+      teacher: {
+        teacher_id: TEACHER_ID,
+        name: '',
+        phone: '',
+        nickname: '',
+        title: '',
+        hobby: '',
+        gender: '',
+        avatar_url: null
+      },
+      catalog: {
+        subjects: [],
+        grades: [],
+        versions: [],
+        unitsByKey: {}
+      },
+      selectedPhoneStudent: null,
+      selectedReservation: null,
+      sessions: [],
+      dashboard: null,
+      currentEndingSessionId: null,
+      currentEditingSessionId: null,
+      currentSelectedScore: null,
+      countdownTimer: null,
+      profileCarouselTimer: null,
+      profileCarouselIndex: 0
+    };
+
+    const els = {
+      menuButtons: [...document.querySelectorAll('.menu button, .mobile-nav button')],
+      views: [...document.querySelectorAll('.view')],
+      quickCreateBtn: document.getElementById('quick-create-btn'),
+      quickCreateHost: document.getElementById('quick-create-host'),
+      createViewRoot: document.getElementById('create-view-root'),
+      createPanel: document.getElementById('create-panel'),
+      phoneInput: document.getElementById('phone-input'),
+      phoneSearchBtn: document.getElementById('phone-search-btn'),
+      studentName: document.getElementById('student-name'),
+      reservationSelect: document.getElementById('reservation-select'),
+      classStart: document.getElementById('class-start'),
+      classEnd: document.getElementById('class-end'),
+      subjectSelect: document.getElementById('subject-select'),
+      gradeSelect: document.getElementById('grade-select'),
+      versionSelect: document.getElementById('version-select'),
+      unitSelect: document.getElementById('unit-select'),
+      createTip: document.getElementById('create-tip'),
+      createUnitBtn: document.getElementById('create-unit-btn'),
+      submitSessionBtn: document.getElementById('submit-session-btn'),
+      unitUploadBtn: document.getElementById('unit-upload-btn'),
+      unitImageInput: document.getElementById('unit-image-input'),
+      unitUploadTip: document.getElementById('unit-upload-tip'),
+      aiSubject: document.getElementById('ai-subject'),
+      aiGrade: document.getElementById('ai-grade'),
+      aiVersion: document.getElementById('ai-version'),
+      aiUnit: document.getElementById('ai-unit'),
+      aiOcr: document.getElementById('ai-ocr'),
+      aiPoints: document.getElementById('ai-points'),
+      aiScript: document.getElementById('ai-script'),
+      aiExercise: document.getElementById('ai-exercise'),
+      aiAnswer: document.getElementById('ai-answer'),
+      aiWords: document.getElementById('ai-words'),
+      englishWordsField: document.getElementById('english-words-field'),
+      aiConfirmBtn: document.getElementById('ai-confirm-btn'),
+      refreshBtn: document.getElementById('refresh-btn'),
+      sessionCards: document.getElementById('session-cards'),
+      writeoffTbody: document.getElementById('writeoff-tbody'),
+      recentTimeline: document.getElementById('recent-timeline'),
+      kpiPending: document.getElementById('kpi-pending'),
+      kpiProgress: document.getElementById('kpi-progress'),
+      kpiDone: document.getElementById('kpi-done'),
+      kpiWeek: document.getElementById('kpi-week'),
+      globalTimer: document.getElementById('global-timer'),
+      sidebarAvatar: document.getElementById('sidebar-avatar'),
+      avatarPreview: document.getElementById('avatar-preview'),
+      avatarUpload: document.getElementById('avatar-upload'),
+      teacherName: document.getElementById('teacher-name'),
+      teacherMeta: document.getElementById('teacher-meta'),
+      profileName: document.getElementById('profile-name'),
+      profileAvatarStatus: document.getElementById('profile-avatar-status'),
+      profilePhone: document.getElementById('profile-phone'),
+      profileNickname: document.getElementById('profile-nickname'),
+      profileTitle: document.getElementById('profile-title'),
+      profileHobby: document.getElementById('profile-hobby'),
+      profileGender: document.getElementById('profile-gender'),
+      openProfileEditBtn: document.getElementById('open-profile-edit-btn'),
+      profileSlides: document.getElementById('profile-slides'),
+      profileDots: [...document.querySelectorAll('#profile-dots .dot')],
+      profileEditName: document.getElementById('profile-edit-name'),
+      profileEditGender: document.getElementById('profile-edit-gender'),
+      profileEditNickname: document.getElementById('profile-edit-nickname'),
+      profileEditTitle: document.getElementById('profile-edit-title'),
+      profileEditHobby: document.getElementById('profile-edit-hobby'),
+      profileEditSaveBtn: document.getElementById('profile-edit-save-btn'),
+      scoreGrid: document.getElementById('score-grid'),
+      teacherMessage: document.getElementById('teacher-message'),
+      endSessionTitle: document.getElementById('end-session-title'),
+      endTip: document.getElementById('end-tip'),
+      completeEndBtn: document.getElementById('complete-end-btn'),
+      editMessageText: document.getElementById('edit-message-text'),
+      saveMessageBtn: document.getElementById('save-message-btn')
+    };
+
+    const actionId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+
+    async function api(path, options = {}) {
+      const res = await fetch(`${API_BASE}${path}`, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(options.headers || {})
+        }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || `请求失败(${res.status})`);
+      }
+      return data;
+    }
+
+    function formatDateTime(value) {
+      if (!value) return '';
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) return String(value);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${y}-${m}-${day} ${hh}:${mm}`;
+    }
+
+    function fmtDuration(ms) {
+      const sec = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(sec / 3600).toString().padStart(2, '0');
+      const m = Math.floor((sec % 3600) / 60).toString().padStart(2, '0');
+      const s = Math.floor(sec % 60).toString().padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function normalizeSession(item) {
+      const status = item.status;
+      return {
+        id: String(item.session_id),
+        reservationId: String(item.reservation_id),
+        studentId: item.student_id,
+        studentNickname: item.student_nickname || '未命名学员',
+        phone: item.student_phone || '',
+        start: formatDateTime(item.start_time),
+        end: formatDateTime(item.end_time),
+        subject: item.subject || '',
+        grade: item.grade || '',
+        version: item.edition || '',
+        unit: item.unit || '',
+        status,
+        startedAtTs: status === 'in_progress' ? new Date(item.start_time).getTime() : null,
+        endedAtTs: item.settled_at ? new Date(item.settled_at).getTime() : null,
+        score: item.reward_points,
+        message: item.teacher_message || '',
+        settlementCommitted: status === 'completed',
+        writeoffDate: item.settled_at ? formatDateTime(item.settled_at).slice(0, 10) : ''
+      };
+    }
+
+    function openModal(name) {
+      const el = document.getElementById(`modal-${name}`);
+      if (!el) return;
+      el.style.display = 'flex';
+      document.body.classList.add('modal-open');
+    }
+
+    function closeModalByMask(mask) {
+      mask.style.display = 'none';
+      if (mask && mask.id === 'modal-quick-create') {
+        restoreCreatePanel();
+      }
+      if (![...document.querySelectorAll('.modal-mask')].some((m) => m.style.display === 'flex')) {
+        document.body.classList.remove('modal-open');
+      }
+    }
+
+    function closeAllModals() {
+      document.querySelectorAll('.modal-mask').forEach((mask) => closeModalByMask(mask));
+    }
+
+    function mountCreatePanelToModal() {
+      if (!els.createPanel || !els.quickCreateHost) return;
+      if (els.createPanel.parentElement !== els.quickCreateHost) {
+        els.quickCreateHost.appendChild(els.createPanel);
+      }
+    }
+
+    function restoreCreatePanel() {
+      if (!els.createPanel || !els.createViewRoot) return;
+      if (els.createPanel.parentElement !== els.createViewRoot) {
+        els.createViewRoot.appendChild(els.createPanel);
+      }
+    }
+
+    function switchView(viewName) {
+      if (viewName === 'create') restoreCreatePanel();
+      els.menuButtons.forEach((btn) => btn.classList.toggle('active', btn.dataset.view === viewName));
+      els.views.forEach((v) => v.classList.toggle('active', v.id === `view-${viewName}`));
+    }
+
+    function optionList(selectEl, values, placeholder = '请选择') {
+      selectEl.innerHTML = `<option value="">${placeholder}</option>` + values.map((v) => `<option value="${v}">${v}</option>`).join('');
+    }
+
+    function selectedCatalogKey() {
+      return `${els.subjectSelect.value}|${els.gradeSelect.value}|${els.versionSelect.value}`;
+    }
+
+    function renderUnitSelect() {
+      const key = selectedCatalogKey();
+      const units = state.catalog.unitsByKey[key] || [];
+      els.unitSelect.innerHTML = [
+        '<option value="">请选择单元</option>',
+        '<option value="__create__">+ 创建单元</option>',
+        ...units.map((u) => `<option value="${u}">${u}</option>`)
+      ].join('');
+    }
+
+    function renderProfile() {
+      const t = state.teacher;
+      els.teacherName.textContent = t.nickname || t.name;
+      els.teacherMeta.textContent = `${t.title || '老师'} · ${t.phone || '-'}`;
+      els.profileAvatarStatus.textContent = t.avatar_url ? '已设置（可修改）' : '未设置';
+      els.profileName.textContent = t.name || '-';
+      els.profilePhone.textContent = t.phone || '-';
+      els.profileNickname.textContent = t.nickname || '-';
+      els.profileTitle.textContent = t.title || '-';
+      els.profileHobby.textContent = t.hobby || '-';
+      els.profileGender.textContent = t.gender || '-';
+
+      if (t.avatar_url) {
+        els.avatarPreview.src = t.avatar_url;
+        els.sidebarAvatar.classList.add('has-image');
+      } else {
+        els.avatarPreview.removeAttribute('src');
+        els.sidebarAvatar.classList.remove('has-image');
+      }
+
+      els.profileEditName.value = t.name || '';
+      els.profileEditGender.value = t.gender || '';
+      els.profileEditNickname.value = t.nickname || '';
+      els.profileEditTitle.value = t.title || '';
+      els.profileEditHobby.value = t.hobby || '';
+    }
+
+    function renderKpiAndTimeline() {
+      if (state.dashboard) {
+        els.kpiPending.textContent = String(state.dashboard.pending_count);
+        els.kpiProgress.textContent = String(state.dashboard.in_progress_count);
+        els.kpiDone.textContent = String(state.dashboard.completed_count);
+        els.kpiWeek.textContent = String(state.dashboard.week_writeoff_count);
+      } else {
+        els.kpiPending.textContent = String(state.sessions.filter((s) => s.status === 'scheduled').length);
+        els.kpiProgress.textContent = String(state.sessions.filter((s) => s.status === 'in_progress').length);
+        els.kpiDone.textContent = String(state.sessions.filter((s) => s.status === 'completed').length);
+        els.kpiWeek.textContent = String(state.sessions.filter((s) => s.status === 'completed').length);
+      }
+
+      const recent = [...state.sessions].sort((a, b) => (Number(b.id) - Number(a.id))).slice(0, 4);
+      els.recentTimeline.innerHTML = recent.map((s) => {
+        const statusMap = {
+          scheduled: ['待开始', 'warn'],
+          in_progress: ['授课中', ''],
+          completed: ['已完成', 'done']
+        };
+        const status = statusMap[s.status] || ['未知', ''];
+        const timer = s.status === 'in_progress' && s.startedAtTs ? `<span class="timer-chip">计时 ${fmtDuration(Date.now() - s.startedAtTs)}</span>` : '';
+        return `
+          <div class="session-row">
+            <div class="session-main">
+              <div>
+                <div class="session-title">${s.studentNickname} · ${s.subject} · ${s.unit}</div>
+                <div class="session-sub">${s.start} - ${s.end}</div>
+              </div>
+              ${timer}
+            </div>
+            <div class="session-tags"><span class="tag ${status[1]}">${status[0]}</span></div>
+          </div>`;
+      }).join('') || '<div class="tip">暂无授课动态。</div>';
+    }
+
+    function renderGlobalTimer() {
+      const running = state.sessions.find((s) => s.status === 'in_progress' && s.startedAtTs);
+      if (!running) {
+        els.globalTimer.textContent = '当前无进行中课程';
+        return;
+      }
+      els.globalTimer.textContent = `${running.studentNickname} · 已授课 ${fmtDuration(Date.now() - running.startedAtTs)}`;
+    }
+
+    function actionHtml(session) {
+      if (session.status === 'scheduled') return `<button class="btn primary" data-act="start" data-id="${session.id}">上课</button>`;
+      if (session.status === 'in_progress') return `<button class="btn warn" data-act="end" data-id="${session.id}">下课</button>`;
+      return `<button class="btn secondary" data-act="edit-message" data-id="${session.id}">编辑寄语</button>`;
+    }
+
+    function renderSessions() {
+      const list = [...state.sessions].sort((a, b) => (a.start > b.start ? -1 : 1));
+      els.sessionCards.innerHTML = list.map((s) => {
+        const statusText = s.status === 'scheduled' ? '待开始' : s.status === 'in_progress' ? '授课中' : '已完成';
+        const score = s.score != null ? `<p>积分奖励：${s.score}</p>` : '';
+        const message = s.message ? `<p>教师寄语：${s.message}</p>` : '<p>教师寄语：未填写</p>';
+        const timer = s.status === 'in_progress' && s.startedAtTs ? `<span class="timer-chip">计时 ${fmtDuration(Date.now() - s.startedAtTs)}</span>` : '';
+        return `
+          <div class="card">
+            <h4>${s.studentNickname} · ${s.subject} · ${s.grade}</h4>
+            <p>${s.start} - ${s.end}</p>
+            <p>${s.version} · ${s.unit}</p>
+            <div class="session-tags">
+              <span class="tag ${s.status === 'completed' ? 'done' : s.status === 'scheduled' ? 'warn' : ''}">${statusText}</span>
+              ${timer}
+            </div>
+            ${score}
+            ${message}
+            <div class="actions" style="margin-top:4px;">${actionHtml(s)}</div>
+          </div>`;
+      }).join('') || '<div class="tip">暂无授课数据。</div>';
+    }
+
+    function renderWriteoff() {
+      const rows = state.sessions.filter((s) => s.status === 'completed');
+      els.writeoffTbody.innerHTML = rows.map((s) => `
+        <tr>
+          <td>${s.writeoffDate || (s.end || '').slice(0, 10)}</td>
+          <td>${(s.start || '').slice(11)} - ${(s.end || '').slice(11)}</td>
+          <td>${s.subject} / ${s.grade} / ${s.version} / ${s.unit}</td>
+          <td>${s.studentNickname}</td>
+          <td>${s.message || '-'}</td>
+          <td>${s.score != null ? s.score : '-'}</td>
+        </tr>`).join('') || '<tr><td colspan="6">暂无销课记录</td></tr>';
+    }
+
+    function renderAll() {
+      renderProfile();
+      renderKpiAndTimeline();
+      renderGlobalTimer();
+      renderSessions();
+      renderWriteoff();
+    }
+
+    function validateCreateInputs() {
+      if (!state.selectedPhoneStudent) return '请先查询学生手机号';
+      if (!els.reservationSelect.value) return '请选择预约信息';
+      if (!els.subjectSelect.value || !els.gradeSelect.value || !els.versionSelect.value) return '学科、年级、版本为必填';
+      if (!els.unitSelect.value || els.unitSelect.value === '__create__') return '请选择已存在单元或先创建单元';
+      return '';
+    }
+
+    function findSessionById(id) {
+      return state.sessions.find((s) => String(s.id) === String(id));
+    }
+
+    async function refreshRemoteData() {
+      const [dashboard, sessions] = await Promise.all([
+        api(`/dashboard?teacher_id=${TEACHER_ID}`),
+        api(`/sessions?teacher_id=${TEACHER_ID}`)
+      ]);
+      state.dashboard = dashboard;
+      state.sessions = (sessions.items || []).map(normalizeSession);
+      renderAll();
+    }
+
+    async function startSession(sessionId) {
+      await api(`/sessions/${sessionId}/start`, {
+        method: 'POST',
+        body: JSON.stringify({ teacher_id: TEACHER_ID })
+      });
+      await refreshRemoteData();
+    }
+
+    function openEndSession(sessionId) {
+      const s = findSessionById(sessionId);
+      if (!s || s.status !== 'in_progress') return;
+      state.currentEndingSessionId = sessionId;
+      state.currentSelectedScore = null;
+      els.endSessionTitle.textContent = `${s.studentNickname} · ${s.subject} · ${s.unit}`;
+      els.teacherMessage.value = s.message || RANDOM_MESSAGES[Math.floor(Math.random() * RANDOM_MESSAGES.length)];
+      els.completeEndBtn.disabled = true;
+      els.endTip.textContent = '老师需先选积分，完成下课按钮才可点击。提交后将扣减课时并写入销课明细。';
+      els.endTip.classList.remove('error');
+      renderScoreButtons();
+      openModal('end-session');
+    }
+
+    function renderScoreButtons() {
+      els.scoreGrid.innerHTML = SCORE_OPTIONS.map((x) => `<button class="score-btn ${state.currentSelectedScore === x ? 'active' : ''}" data-score="${x}">${x}</button>`).join('');
+    }
+
+    function canCompleteEndSession() {
+      return state.currentSelectedScore != null && els.teacherMessage.value.trim().length > 0;
+    }
+
+    async function completeEndSession() {
+      const s = findSessionById(state.currentEndingSessionId);
+      if (!s) return;
+      if (!canCompleteEndSession()) {
+        els.endTip.textContent = '请先选择积分并填写非空寄语。';
+        els.endTip.classList.add('error');
+        return;
+      }
+      await api(`/sessions/${s.id}/complete`, {
+        method: 'POST',
+        body: JSON.stringify({
+          teacher_id: TEACHER_ID,
+          reward_points: state.currentSelectedScore,
+          teacher_message: els.teacherMessage.value.trim(),
+          idempotency_key: actionId()
+        })
+      });
+      closeAllModals();
+      await refreshRemoteData();
+    }
+
+    function openEditMessage(sessionId) {
+      const s = findSessionById(sessionId);
+      if (!s || s.status !== 'completed') return;
+      state.currentEditingSessionId = sessionId;
+      els.editMessageText.value = s.message || '';
+      openModal('edit-message');
+    }
+
+    async function saveEditedMessage() {
+      const s = findSessionById(state.currentEditingSessionId);
+      if (!s) return;
+      const text = els.editMessageText.value.trim();
+      if (!text) {
+        alert('教师寄语不能为空');
+        return;
+      }
+      await api(`/sessions/${s.id}/message`, {
+        method: 'PUT',
+        body: JSON.stringify({ teacher_id: TEACHER_ID, teacher_message: text })
+      });
+      closeAllModals();
+      await refreshRemoteData();
+    }
+
+    async function onPhoneSearch() {
+      const phone = els.phoneInput.value.trim();
+      if (!phone) {
+        els.createTip.textContent = '请输入手机号。';
+        els.createTip.classList.add('error');
+        return;
+      }
+      try {
+        const payload = await api(`/students/by-phone?phone=${encodeURIComponent(phone)}`);
+        state.selectedPhoneStudent = {
+          student_id: payload.student_id,
+          nickname: payload.nickname,
+          phone: payload.phone,
+          reservations: (payload.reservations || []).map((r) => ({
+            id: String(r.reservation_id),
+            sessionId: r.session_id,
+            start: formatDateTime(r.start_time),
+            end: formatDateTime(r.end_time),
+            status: r.status
+          }))
+        };
+        state.selectedReservation = null;
+        els.createTip.classList.remove('error');
+        els.studentName.value = payload.nickname || '';
+        const available = state.selectedPhoneStudent.reservations.filter((r) => r.status === '待上课');
+        if (!available.length) {
+          els.reservationSelect.innerHTML = '<option value="">该学生暂无可用预约</option>';
+          els.classStart.value = '';
+          els.classEnd.value = '';
+          return;
+        }
+        els.reservationSelect.innerHTML = '<option value="">请选择预约</option>' + available.map((r) => `<option value="${r.id}">${r.start} - ${r.end} (${r.status})</option>`).join('');
+        els.createTip.textContent = '已找到学生档案；仅展示状态为“待上课”的预约。';
+      } catch (err) {
+        state.selectedPhoneStudent = null;
+        state.selectedReservation = null;
+        els.studentName.value = '';
+        els.reservationSelect.innerHTML = '<option value="">未找到该学生</option>';
+        els.classStart.value = '';
+        els.classEnd.value = '';
+        els.createTip.textContent = err.message || '查询失败';
+        els.createTip.classList.add('error');
+      }
+    }
+
+    function onReservationChange() {
+      if (!state.selectedPhoneStudent) return;
+      const id = els.reservationSelect.value;
+      const found = state.selectedPhoneStudent.reservations.find((r) => String(r.id) === String(id)) || null;
+      state.selectedReservation = found;
+      els.classStart.value = found ? found.start : '';
+      els.classEnd.value = found ? found.end : '';
+    }
+
+    async function loadUnitsForSelection() {
+      if (!els.subjectSelect.value || !els.gradeSelect.value || !els.versionSelect.value) {
+        renderUnitSelect();
+        return;
+      }
+      const key = selectedCatalogKey();
+      const payload = await api(`/catalog/units?subject=${encodeURIComponent(els.subjectSelect.value)}&grade=${encodeURIComponent(els.gradeSelect.value)}&edition=${encodeURIComponent(els.versionSelect.value)}`);
+      state.catalog.unitsByKey[key] = (payload.items || []).map((x) => x.unit_name);
+      renderUnitSelect();
+    }
+
+    async function runAiExtraction(files) {
+      const form = new FormData();
+      files.forEach((f) => form.append('files', f));
+      form.append('user_id', String((state.selectedPhoneStudent && state.selectedPhoneStudent.student_id) || 10001));
+      form.append('scene_type', 'textbook');
+
+      const createResp = await fetch('/api/v1/ai-system/textbook-tasks/upload-files', { method: 'POST', body: form });
+      const createData = await createResp.json().catch(() => ({}));
+      if (!createResp.ok || !createData.task_id) {
+        throw new Error(createData.detail || '上传图片失败');
+      }
+      const taskId = createData.task_id;
+
+      const runResp = await fetch(`/api/v1/internal/ai-system/workflows/tasks/${taskId}/run`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}'
+      });
+      const runData = await runResp.json().catch(() => ({}));
+      if (!runResp.ok) {
+        throw new Error(runData.detail || 'AI流程执行失败');
+      }
+
+      const resultResp = await fetch(`/api/v1/ai-system/textbook-tasks/${taskId}/results`);
+      const resultData = await resultResp.json().catch(() => ({}));
+      if (!resultResp.ok) {
+        throw new Error(resultData.detail || '读取AI结果失败');
+      }
+      const section = (resultData.sections || [])[0] || null;
+      return { taskId, section };
+    }
+
+    function ensureCatalogPrecheck() {
+      if (!els.subjectSelect.value || !els.gradeSelect.value || !els.versionSelect.value) {
+        els.createTip.textContent = '创建单元前，必须先选择学科、年级、版本。';
+        els.createTip.classList.add('error');
+        return false;
+      }
+      els.createTip.classList.remove('error');
+      return true;
+    }
+
+    function openCreateUnitModal() {
+      if (!ensureCatalogPrecheck()) return;
+      els.unitUploadTip.classList.remove('error');
+      els.unitUploadTip.textContent = '上传后会进入AI确认页；若提取失败可手工修正继续保存。';
+      els.unitImageInput.value = '';
+      openModal('unit');
+    }
+
+    async function uploadAndOpenAiConfirm() {
+      const files = [...(els.unitImageInput.files || [])];
+      if (files.length < 1 || files.length > 15) {
+        els.unitUploadTip.textContent = '请上传1-15张图片。';
+        els.unitUploadTip.classList.add('error');
+        return;
+      }
+      const invalid = files.some((f) => !/\.(png|jpe?g)$/i.test(f.name));
+      if (invalid) {
+        els.unitUploadTip.textContent = '仅支持 png/jpg/jpeg 图片格式。';
+        els.unitUploadTip.classList.add('error');
+        return;
+      }
+      els.unitUploadBtn.disabled = true;
+      const prevText = els.unitUploadBtn.textContent;
+      els.unitUploadBtn.textContent = 'AI提取中...';
+      els.unitUploadTip.classList.remove('error');
+      els.unitUploadTip.textContent = '正在调用AI提取，请稍候...';
+
+      const subject = els.subjectSelect.value;
+      const grade = els.gradeSelect.value;
+      const version = els.versionSelect.value;
+      try {
+        const { taskId, section } = await runAiExtraction(files);
+        const aiSubject = (section && section.subject) || subject;
+        const aiGrade = (section && section.grade) || grade;
+        const aiEdition = (section && section.edition) || version;
+        const aiUnit = (section && section.unit) || `新建单元-${aiSubject}-${Date.now().toString().slice(-4)}`;
+
+        els.aiSubject.value = aiSubject;
+        els.aiGrade.value = aiGrade;
+        els.aiVersion.value = aiEdition;
+        els.aiUnit.value = aiUnit;
+        els.aiOcr.value = (section && section.course_content_text) || '';
+        const kp = (section && section.knowledge_text)
+          || (((section && section.knowledge_points) || []).map((k) => k.knowledge_point_name).join('；'));
+        els.aiPoints.value = kp || '';
+        els.aiScript.value = (section && section.explanation_text) || '';
+        const exercise = (section && section.exercise_text) || '';
+        const answer = (section && section.answer_text) || '';
+        els.aiExercise.value = exercise;
+        els.aiAnswer.value = answer;
+        const englishWords = (section && section.english_words) || [];
+        const isEnglish = aiSubject === '英语';
+        els.englishWordsField.style.display = isEnglish ? 'block' : 'none';
+        els.aiWords.value = Array.isArray(englishWords) ? englishWords.join(', ') : '';
+        closeModalByMask(document.getElementById('modal-unit'));
+        openModal('ai-confirm');
+        els.createTip.classList.remove('error');
+        els.createTip.textContent = `AI提取完成（task_id=${taskId}），请确认后保存单元。`;
+      } catch (err) {
+        els.unitUploadTip.textContent = err.message || 'AI提取失败，请重试或手工填写';
+        els.unitUploadTip.classList.add('error');
+      } finally {
+        els.unitUploadBtn.disabled = false;
+        els.unitUploadBtn.textContent = prevText;
+      }
+    }
+
+    async function confirmAiAndBackfillUnit() {
+      const unit = els.aiUnit.value.trim();
+      if (!unit) {
+        alert('单元名称不能为空');
+        return;
+      }
+      await api('/catalog/units', {
+        method: 'POST',
+        body: JSON.stringify({
+          teacher_id: TEACHER_ID,
+          subject: els.subjectSelect.value,
+          grade: els.gradeSelect.value,
+          edition: els.versionSelect.value,
+          unit_name: unit,
+          ocr_text: els.aiOcr.value,
+          knowledge_points: els.aiPoints.value,
+          teaching_content: els.aiScript.value,
+          exercise_text: els.aiExercise.value,
+          answer_text: els.aiAnswer.value,
+          exercise_qa: [els.aiExercise.value, els.aiAnswer.value].filter(Boolean).join('\n\n'),
+          english_words: els.aiWords.value || null
+        })
+      });
+      await loadUnitsForSelection();
+      closeModalByMask(document.getElementById('modal-ai-confirm'));
+      const quickCreateMask = document.getElementById('modal-quick-create');
+      if (quickCreateMask && quickCreateMask.style.display !== 'flex') {
+        mountCreatePanelToModal();
+        openModal('quick-create');
+      }
+      els.unitSelect.value = unit;
+      els.createTip.classList.remove('error');
+      els.createTip.textContent = '单元创建成功，已默认选中新单元。';
+    }
+
+    async function submitNewSession() {
+      const err = validateCreateInputs();
+      if (err) {
+        els.createTip.textContent = err;
+        els.createTip.classList.add('error');
+        return;
+      }
+      if (!state.selectedPhoneStudent || !state.selectedReservation) {
+        els.createTip.textContent = '请先选择有效预约';
+        els.createTip.classList.add('error');
+        return;
+      }
+      await api('/sessions', {
+        method: 'POST',
+        body: JSON.stringify({
+          teacher_id: TEACHER_ID,
+          reservation_id: Number(state.selectedReservation.id),
+          subject: els.subjectSelect.value,
+          grade: els.gradeSelect.value,
+          edition: els.versionSelect.value,
+          unit: els.unitSelect.value,
+          idempotency_key: actionId()
+        })
+      });
+      els.createTip.classList.remove('error');
+      els.createTip.textContent = '授课信息创建成功，正在跳转销课明细。';
+      await refreshRemoteData();
+      closeAllModals();
+      switchView('writeoff');
+    }
+
+    function initScoreGridEvents() {
+      if (!els.scoreGrid) return;
+      els.scoreGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-score]');
+        if (!btn) return;
+        state.currentSelectedScore = Number(btn.dataset.score);
+        renderScoreButtons();
+        els.completeEndBtn.disabled = !canCompleteEndSession();
+      });
+      if (!els.teacherMessage) return;
+      els.teacherMessage.addEventListener('input', () => {
+        els.completeEndBtn.disabled = !canCompleteEndSession();
+      });
+    }
+
+    function bindEvents() {
+      els.menuButtons.forEach((btn) => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+      if (els.quickCreateBtn) {
+        els.quickCreateBtn.addEventListener('click', () => {
+          mountCreatePanelToModal();
+          openModal('quick-create');
+        });
+      }
+
+      els.phoneSearchBtn.addEventListener('click', async () => {
+        try { await onPhoneSearch(); } catch (err) { alert(err.message || '查询失败'); }
+      });
+      els.reservationSelect.addEventListener('change', onReservationChange);
+
+      [els.subjectSelect, els.gradeSelect, els.versionSelect].forEach((el) => {
+        el.addEventListener('change', async () => {
+          try {
+            await loadUnitsForSelection();
+          } catch (err) {
+            alert(err.message || '加载单元失败');
+          }
+        });
+      });
+      els.unitSelect.addEventListener('change', () => {
+        if (els.unitSelect.value === '__create__') openCreateUnitModal();
+      });
+
+      els.createUnitBtn.addEventListener('click', openCreateUnitModal);
+      els.unitUploadBtn.addEventListener('click', async () => {
+        try { await uploadAndOpenAiConfirm(); } catch (err) { alert(err.message || 'AI提取失败'); }
+      });
+      els.aiConfirmBtn.addEventListener('click', async () => {
+        try { await confirmAiAndBackfillUnit(); } catch (err) { alert(err.message || '创建单元失败'); }
+      });
+      els.submitSessionBtn.addEventListener('click', async () => {
+        try { await submitNewSession(); } catch (err) { alert(err.message || '提交失败'); }
+      });
+      els.refreshBtn.addEventListener('click', async () => {
+        try { await refreshRemoteData(); } catch (err) { alert(err.message || '刷新失败'); }
+      });
+
+      els.sessionCards.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const act = btn.dataset.act;
+        try {
+          if (act === 'start') await startSession(id);
+          if (act === 'end') openEndSession(id);
+          if (act === 'edit-message') openEditMessage(id);
+        } catch (err) {
+          alert(err.message || '操作失败');
+        }
+      });
+
+      els.completeEndBtn.addEventListener('click', async () => {
+        try { await completeEndSession(); } catch (err) { alert(err.message || '下课失败'); }
+      });
+      els.saveMessageBtn.addEventListener('click', async () => {
+        try { await saveEditedMessage(); } catch (err) { alert(err.message || '保存失败'); }
+      });
+
+      if (els.openProfileEditBtn) els.openProfileEditBtn.addEventListener('click', () => openModal('profile-edit'));
+
+      if (els.profileEditSaveBtn) els.profileEditSaveBtn.addEventListener('click', async () => {
+        const nickname = els.profileEditNickname.value.trim();
+        if (!nickname) {
+          alert('昵称为必填项');
+          return;
+        }
+        const payload = await api('/profile', {
+          method: 'PUT',
+          body: JSON.stringify({
+            teacher_id: TEACHER_ID,
+            name: els.profileEditName.value.trim() || `老师${TEACHER_ID}`,
+            phone: state.teacher.phone || `138${String(TEACHER_ID).padStart(8, '0').slice(-8)}`,
+            nickname,
+            avatar_url: state.teacher.avatar_url,
+            title: els.profileEditTitle.value.trim() || null,
+            hobbies: els.profileEditHobby.value.trim() || null,
+            gender: els.profileEditGender.value || null
+          })
+        });
+        state.teacher = {
+          teacher_id: payload.teacher_id,
+          name: payload.name,
+          phone: payload.phone,
+          nickname: payload.nickname,
+          title: payload.title || '',
+          hobby: payload.hobbies || '',
+          gender: payload.gender || '',
+          avatar_url: payload.avatar_url
+        };
+        closeAllModals();
+        renderProfile();
+        alert('身份信息已保存');
+      });
+
+      if (els.avatarUpload) els.avatarUpload.addEventListener('change', () => {
+        const file = els.avatarUpload.files && els.avatarUpload.files[0];
+        if (!file) return;
+        if (!/^image\//.test(file.type)) {
+          alert('请上传图片文件');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const avatarUrl = String(reader.result || '');
+            const payload = await api('/profile', {
+              method: 'PUT',
+              body: JSON.stringify({
+                teacher_id: TEACHER_ID,
+                name: state.teacher.name || `老师${TEACHER_ID}`,
+                phone: state.teacher.phone || `138${String(TEACHER_ID).padStart(8, '0').slice(-8)}`,
+                nickname: state.teacher.nickname || `老师${TEACHER_ID}`,
+                avatar_url: avatarUrl,
+                title: state.teacher.title || null,
+                hobbies: state.teacher.hobby || null,
+                gender: state.teacher.gender || null
+              })
+            });
+            state.teacher.avatar_url = payload.avatar_url;
+            renderProfile();
+            els.avatarUpload.value = '';
+            alert('头像上传并保存成功');
+          } catch (err) {
+            alert(err.message || '头像保存失败');
+          }
+        };
+        reader.onerror = () => alert('头像读取失败，请重试');
+        reader.readAsDataURL(file);
+      });
+
+      document.querySelectorAll('.modal-mask').forEach((mask) => {
+        mask.addEventListener('click', (e) => {
+          if (e.target === mask) closeModalByMask(mask);
+        });
+      });
+
+      document.querySelectorAll('[data-close]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mask = btn.closest('.modal-mask');
+          if (mask) closeModalByMask(mask);
+        });
+      });
+
+      initScoreGridEvents();
+    }
+
+    function initCatalog() {
+      optionList(els.subjectSelect, state.catalog.subjects, '请选择学科');
+      optionList(els.gradeSelect, state.catalog.grades, '请选择年级');
+      optionList(els.versionSelect, state.catalog.versions, '请选择版本');
+      renderUnitSelect();
+    }
+
+    function startTimerLoop() {
+      if (state.countdownTimer) clearInterval(state.countdownTimer);
+      state.countdownTimer = setInterval(() => {
+        renderGlobalTimer();
+        renderSessions();
+        renderKpiAndTimeline();
+      }, 1000);
+    }
+
+    function startProfileCarousel() {
+      if (!els.profileSlides || !els.profileDots.length) return;
+      if (state.profileCarouselTimer) clearInterval(state.profileCarouselTimer);
+      const total = els.profileDots.length;
+      const render = () => {
+        els.profileSlides.style.transform = `translateX(-${state.profileCarouselIndex * 100}%)`;
+        els.profileDots.forEach((dot, i) => dot.classList.toggle('active', i === state.profileCarouselIndex));
+      };
+      render();
+      state.profileCarouselTimer = setInterval(() => {
+        state.profileCarouselIndex = (state.profileCarouselIndex + 1) % total;
+        render();
+      }, 3500);
+    }
+
+    async function init() {
+      bindEvents();
+      startProfileCarousel();
+      try {
+        const [profile, catalog, dashboard, sessions] = await Promise.all([
+          api(`/profile?teacher_id=${TEACHER_ID}`),
+          api('/catalog/options'),
+          api(`/dashboard?teacher_id=${TEACHER_ID}`),
+          api(`/sessions?teacher_id=${TEACHER_ID}`)
+        ]);
+        state.teacher = {
+          teacher_id: profile.teacher_id,
+          name: profile.name,
+          phone: profile.phone,
+          nickname: profile.nickname,
+          title: profile.title || '',
+          hobby: profile.hobbies || '',
+          gender: profile.gender || '',
+          avatar_url: profile.avatar_url
+        };
+        state.catalog.subjects = catalog.subjects || [];
+        state.catalog.grades = catalog.grades || [];
+        state.catalog.versions = catalog.editions || [];
+        state.dashboard = dashboard;
+        state.sessions = (sessions.items || []).map(normalizeSession);
+        initCatalog();
+        renderAll();
+        startTimerLoop();
+      } catch (err) {
+        alert(`初始化失败：${err.message || '未知错误'}`);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
